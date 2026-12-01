@@ -146,7 +146,7 @@
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    html, body { margin: 0; min-height: 100%; }
+    html, body { margin: 0; min-height: 100%; overflow-x: clip; }
     body {
       background: var(--bg);
       background-image: radial-gradient(880px 380px at 84% -6%, rgba(52, 175, 250, 0.085), transparent 72%);
@@ -1769,21 +1769,72 @@
       .page-content { padding: 22px 18px 48px; }
       .panel-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+    /* Dedicated Printable Report (hidden on screen, shown only when printing / saving as PDF) */
+    .print-only { display: none; }
+
     @media (max-width: 720px) {
-      .topbar { padding: 0 14px; gap: 8px; }
-      .topbar-left { flex: 1; min-width: 0; gap: 8px; }
+      .topbar {
+        height: auto;
+        min-height: 60px;
+        padding: 10px 14px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .topbar-left { flex: 1 1 auto; min-width: 0; gap: 8px; }
       .topbar-actions { flex-shrink: 0; gap: 6px; }
       .crumb-parent, .crumb-divider, .live-pill { display: none; }
-      .top-add, .top-pay { padding: 0 10px; font-size: 11.5px; gap: 5px; }
-      .page-title-row { flex-direction: column; align-items: flex-start; gap: 12px; }
-      .page-title { font-size: 24px; }
-      .summary-grid { grid-template-columns: 1fr 1fr; gap: 11px; }
-      .hero-card { grid-column: 1 / -1; min-height: 190px; padding: 20px; }
-      .metric-card { min-height: 155px; padding: 16px; }
-      .metric-card:nth-child(4) { grid-column: 1 / -1; min-height: 132px; }
+      .top-add, .top-pay { padding: 0 11px; min-height: 36px; font-size: 12px; gap: 5px; }
+      .icon-button { width: 36px; height: 36px; }
+      .page-content { padding: 18px 14px 44px; }
+      .page-title-row { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+      .page-title { font-size: 22px; line-height: 1.25; }
+      .page-description { font-size: 12.5px; }
+      .title-actions { width: 100%; gap: 8px; }
+      .title-actions .button { min-height: 38px; padding: 7px 12px; font-size: 12px; }
+      .date-pill { font-size: 11.5px; padding: 7px 12px; }
+
+      .summary-grid { grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 18px; }
+      .hero-card { grid-column: 1 / -1; min-height: 175px; padding: 18px; }
+      .hero-top, .hero-progress-head { flex-wrap: wrap; gap: 6px 10px; }
+      .hero-amount { font-size: clamp(24px, 7vw, 32px); white-space: normal; word-break: break-word; }
+      .metric-card { min-height: 148px; padding: 15px; }
+      .metric-card:nth-child(4) { grid-column: 1 / -1; min-height: 128px; }
+      .metric-head { margin-bottom: 12px; }
+      .metric-value { font-size: 20px; white-space: normal; word-break: break-word; }
       .panel-grid { grid-template-columns: 1fr; gap: 11px; }
+      .mini-stat { padding: 15px 16px; }
+      .mini-stat .value { font-size: 20px; }
       .cat-progress-grid, .two-col, .planner-controls { grid-template-columns: 1fr; }
-      .surface { padding: 17px; }
+      .surface { padding: 16px; border-radius: 15px; }
+      .surface-head { flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+      .surface-head h3 { font-size: 15px; }
+
+      /* Scrollable horizontal tabs on mobile so text never squeezes */
+      .tab-line {
+        display: flex;
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .tab-line::-webkit-scrollbar { display: none; }
+      .tab-button { flex-shrink: 0; padding: 8px 11px; font-size: 12px; }
+
+      /* Prevent text squeezing in compact debt rows and activity items */
+      .debt-compact { flex-wrap: wrap; gap: 8px 10px; }
+      .debt-compact .debt-main { flex: 1 1 150px; min-width: 0; }
+      .debt-compact .debt-main strong { white-space: normal; word-break: break-word; }
+      .category-summary { flex-wrap: wrap; gap: 8px 10px; }
+      .category-amount { margin-left: auto; }
+      .mini-bar { margin-left: 0; }
+
+      .transaction-item { flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; }
+      .transaction-item .data { flex: 1 1 calc(100% - 50px); min-width: 0; }
+      .transaction-item .data strong { word-break: break-word; }
+      .transaction-item .amount { margin-left: 46px; font-size: 13px; }
+      .transaction-item .small-icon-btn,
+      .transaction-item .status-pill.deleted { margin-left: auto; }
 
       /* Mobile Stacked Debt Cards for Tüm Borçlar */
       .debts-table-wrap { overflow: visible; }
@@ -1797,18 +1848,19 @@
         border-bottom: 1px solid var(--line);
       }
       .debts-main-table tbody tr:last-child { border-bottom: 0; }
-      .debts-main-table td { display: block; border: 0 !important; padding: 0 !important; }
+      .debts-main-table td { display: block; border: 0 !important; padding: 0 !important; min-width: 0; }
       .debts-main-table td:nth-child(1) { grid-column: 1; grid-row: 1; }
       .debts-main-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
       .debts-main-table td:nth-child(3) { grid-column: 1; grid-row: 3; }
       .debts-main-table td:nth-child(4) { grid-column: 2; grid-row: 1 / span 2; text-align: right; align-self: start; }
       .debts-main-table td:nth-child(5) { grid-column: 1 / -1; grid-row: 4; margin-top: 4px; }
+      .debts-main-table td .row-title { word-break: break-word; }
       .debts-main-table .table-actions { justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
-      .debts-main-table .table-actions .button.sm { min-height: 40px; padding: 8px 14px; font-size: 12px; }
+      .debts-main-table .table-actions .button.sm { min-height: 38px; padding: 7px 13px; font-size: 12px; }
       .debts-main-table .small-icon-btn,
       .overview-debts .small-icon-btn,
       .calendar-item .small-icon-btn,
-      .transaction-item .small-icon-btn { width: 40px; height: 40px; }
+      .transaction-item .small-icon-btn { width: 38px; height: 38px; }
 
       /* Mobile Category Summary Table without hidden columns */
       .analytics-cat-table { min-width: 0; }
@@ -1822,37 +1874,82 @@
         border-bottom: 1px solid var(--line);
       }
       .analytics-cat-table tbody tr:last-child { border-bottom: 0; }
-      .analytics-cat-table td { display: flex; justify-content: space-between; align-items: center; border: 0 !important; padding: 2px 0 !important; font-size: 12px; }
+      .analytics-cat-table td { display: flex; justify-content: space-between; align-items: center; border: 0 !important; padding: 2px 0 !important; font-size: 12px; gap: 6px; }
       .analytics-cat-table td:first-child { grid-column: 1 / -1; padding-bottom: 4px !important; }
       .analytics-cat-table td[data-label]:before { content: attr(data-label); color: var(--muted); font-size: 11px; font-weight: 600; }
 
-      .searchbox { flex: 1 1 100%; }
+      .searchbox { flex: 1 1 100%; min-width: 0; }
       .searchbox kbd { display: none; }
-      .filter-select { flex: 1 1 calc(50% - 5px); max-width: none; }
-      .day-cell { min-height: 70px; padding: 6px 4px; }
-      .day-pill { padding: 3px 4px; font-size: 8.5px; }
+      .filter-select { flex: 1 1 100%; max-width: none; width: 100%; }
+
+      /* Calendar & Planner mobile ergonomics */
+      .calendar-title { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+      .day-cell { min-height: 58px; padding: 4px 2px; gap: 2px; }
+      .day-pill { padding: 2px 3px; font-size: 8px; }
       .day-number { font-size: 10px; width: 20px; height: 20px; }
-      .weekday { font-size: 9.5px; }
+      .weekday { font-size: 9px; padding: 7px 0; }
       .calendar-month-label { font-size: 13px; min-width: 96px; }
+      .calendar-item { flex-wrap: wrap; gap: 9px; }
+      .calendar-item strong { white-space: normal; word-break: break-word; }
+      .plan-table th, .plan-table td { padding: 9px 7px; font-size: 11.5px; }
+      .priority-line { flex-wrap: wrap; gap: 8px; }
+      .priority-info strong { white-space: normal; word-break: break-word; }
+      .bar-chart-wrap { padding-left: 38px; }
+      .bar-grid-lines { left: 38px; }
+      .bar-grid-line span { left: -38px; width: 34px; font-size: 9px; }
+      .bar-chart { gap: 6px; }
+      .bar-top-val { font-size: 9px; }
+
+      /* Settings & Modals on mobile */
+      .setting-action { flex-direction: column; gap: 10px; padding: 14px; }
+      .sync-status-row { flex-direction: column; align-items: flex-start; }
       .form-grid { grid-template-columns: 1fr; }
       .form-grid .full { grid-column: auto; }
-      .modal-inner, .modal-header { padding: 18px; }
-      .app-footer { padding: 16px 18px; flex-direction: column; gap: 4px; }
-      .toast-host { left: 14px; right: 14px; bottom: 14px; }
+      .modal-backdrop { padding: 10px; }
+      .modal { border-radius: 16px; max-height: 94dvh; }
+      .modal-inner, .modal-header { padding: 16px; }
+      .modal-header h2 { font-size: 18px; }
+      .amount-preview { flex-wrap: wrap; gap: 6px; padding: 12px 14px; }
+      .form-actions { flex-wrap: wrap; }
+      .form-actions .button { flex: 1 1 120px; }
+      .app-footer { padding: 16px 14px; flex-direction: column; gap: 4px; }
+      .toast-host { left: 12px; right: 12px; bottom: 12px; }
       .toast { min-width: 0; }
       .icon-picker-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .metric-card { min-height: 0; }
+      .metric-card:nth-child(4) { grid-column: auto; min-height: 0; }
+      .topbar-actions { width: 100%; justify-content: flex-end; }
+      .topbar-actions .top-pay,
+      .topbar-actions .top-add { flex: 1; justify-content: center; }
+      .analytics-cat-table tbody tr { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *:before, *:after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
     @media print {
-      .sidebar, .topbar, .app-footer, .list-toolbar, .title-actions, .table-actions, .text-button, .button, .icon-button, .modal-backdrop { display: none !important; }
-      .page-content { padding: 0; }
-      .app-shell { display: block; }
-      .surface, .metric-card { break-inside: avoid; box-shadow: none; }
-      .hero-card { print-color-adjust: exact; }
-      .summary-grid { grid-template-columns: repeat(3, 1fr); }
-      .hero-card { grid-column: span 3; }
+      @page { size: A4 portrait; margin: 14mm; }
+      html, body { background: #ffffff !important; color: #0f1b33 !important; overflow: visible !important; }
+      .app-shell, .mobile-dim, .modal-backdrop, .toast-host { display: none !important; }
+      .print-only { display: block !important; color: #0f1b33; font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, -apple-system, sans-serif; }
+      .pr-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0d66d0; padding-bottom: 10px; margin-bottom: 16px; }
+      .pr-header h1 { margin: 0; font-size: 20px; font-weight: 800; color: #0f1b33; }
+      .pr-header p { margin: 3px 0 0; font-size: 11px; color: #566782; }
+      .pr-date { font-size: 11px; font-weight: 700; color: #384964; text-align: right; }
+      .pr-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+      .pr-kpi { border: 1px solid #d5e0ef; border-radius: 10px; padding: 10px 12px; background: #f8fbff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .pr-kpi span { display: block; font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: #566782; letter-spacing: .5px; }
+      .pr-kpi strong { display: block; font-size: 15px; font-weight: 800; color: #0f1b33; margin-top: 4px; }
+      .pr-section { margin-bottom: 18px; break-inside: avoid; }
+      .pr-section h2 { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: #0d66d0; text-transform: uppercase; letter-spacing: .6px; }
+      .pr-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      .pr-table th, .pr-table td { border: 1px solid #dce5f2; padding: 6px 8px; text-align: left; vertical-align: top; }
+      .pr-table th { background: #f1f6fd; font-weight: 700; color: #384964; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .pr-table th.num, .pr-table td.num { text-align: right; white-space: nowrap; }
+      .pr-empty { font-size: 11px; color: #566782; padding: 8px 0; }
+      .pr-foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid #dce5f2; font-size: 10px; color: #566782; display: flex; justify-content: space-between; }
     }
   </style>
 </head>
@@ -1948,6 +2045,7 @@
   </div>
   <div id="toastHost" class="toast-host" role="status" aria-live="polite"></div>
   <input type="file" id="backupFile" accept=".json,application/json" hidden>
+  <div id="printReport" class="print-only" aria-hidden="true"></div>
   <script>
 /* BorçDefteri 2.1 - Bağımsız, kuruş bazlı kişisel borç defteri. */
 'use strict';
@@ -3683,6 +3781,90 @@ function submitAdjustment(form){
   if(ok){closeModal();toast('Bakiye düzeltmesi kaydedildi.')}
 }
 
+function buildPrintReport(){
+  const host=$('printReport');
+  if(!host)return;
+  const t=totals();
+  const nonDeleted=activeDebts();
+  const sortedDebts=[...nonDeleted].sort((a,b)=>balance(b)-balance(a));
+  const usedCats=state.categories.filter(c=>!c.deleted||nonDeleted.some(d=>d.category===c.id));
+  const recentTx=allTransactions().slice(0,15);
+  const nowStr=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date());
+
+  host.innerHTML=`
+    <div class="pr-header">
+      <div>
+        <h1>BorçDefteri — Güncel Borç Özeti</h1>
+        <p>Kişisel borç kayıtları, kategori dağılımı ve son ödeme hareketleri raporu</p>
+      </div>
+      <div class="pr-date">Oluşturulma:<br>${esc(nowStr)}</div>
+    </div>
+    <div class="pr-kpis">
+      <div class="pr-kpi"><span>Toplam Kalan Borç</span><strong>${money(t.rem)}</strong></div>
+      <div class="pr-kpi"><span>Toplam Anapara</span><strong>${money(t.orig)}</strong></div>
+      <div class="pr-kpi"><span>Toplam Ödenen</span><strong>${money(t.paid)}</strong></div>
+      <div class="pr-kpi"><span>Kapanma / Aktif</span><strong>%${t.progress.toFixed(1).replace('.',',')} · ${countActive()} aktif</strong></div>
+    </div>
+    <div class="pr-section">
+      <h2>Kategori Özeti</h2>
+      <table class="pr-table">
+        <thead><tr><th>Kategori</th><th class="num">Aktif Kayıt</th><th class="num">Toplam Anapara</th><th class="num">Ödenen</th><th class="num">Kalan</th></tr></thead>
+        <tbody>
+          ${usedCats.map(c=>{
+            const arr=nonDeleted.filter(d=>d.category===c.id);
+            return `<tr>
+              <td>${esc(catLabel(c.id))}</td>
+              <td class="num">${arr.filter(d=>balance(d)>0).length}</td>
+              <td class="num">${money(sum(arr,totalDebt))}</td>
+              <td class="num">${money(sum(arr,paidDebt))}</td>
+              <td class="num"><strong>${money(sum(arr,balance))}</strong></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="pr-section">
+      <h2>Borç Kayıtları (${sortedDebts.length})</h2>
+      ${sortedDebts.length?`<table class="pr-table">
+        <thead><tr><th>Alacaklı / Hesap</th><th>Kategori</th><th>Vade / Durum</th><th class="num">Ana Borç</th><th class="num">Ödenen</th><th class="num">Kalan</th></tr></thead>
+        <tbody>
+          ${sortedDebts.map(d=>`<tr>
+            <td><strong>${esc(d.name)}</strong>${d.note?`<div style="font-size:10px;color:#566782;margin-top:2px">${esc(d.note)}</div>`:''}</td>
+            <td>${esc(catLabel(d.category))}</td>
+            <td>${esc(labelStatus(d).text)}</td>
+            <td class="num">${money(totalDebt(d))}</td>
+            <td class="num">${money(paidDebt(d))}</td>
+            <td class="num"><strong>${money(balance(d))}</strong></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`:'<p class="pr-empty">Henüz kayıtlı aktif borç bulunmuyor.</p>'}
+    </div>
+    ${recentTx.length?`<div class="pr-section">
+      <h2>Son Borç Hareketleri (Son ${recentTx.length} İşlem)</h2>
+      <table class="pr-table">
+        <thead><tr><th>Tarih</th><th>Borç</th><th>Kategori</th><th>Tür / Not</th><th class="num">Tutar</th></tr></thead>
+        <tbody>
+          ${recentTx.map(tx=>`<tr>
+            <td>${esc(niceDate(tx.date))}</td>
+            <td>${esc(debtDisplayName(tx.debt))}</td>
+            <td>${esc(catLabel(tx.debt.category))}</td>
+            <td>${tx.kind==='payment'?'Ödeme':'Bakiye düzeltmesi'}${tx.note?' · '+esc(tx.note):''}</td>
+            <td class="num">${tx.kind==='payment'?'-':tx.amount>=0?'+':'-'}${money(Math.abs(tx.amount))}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`:''}
+    <div class="pr-foot">
+      <span>BorçDefteri Raporu</span>
+      <span>${nonDeleted.length} borç kaydı · Toplam kalan: ${money(t.rem)}</span>
+    </div>`;
+}
+
+function printDebtReport(){
+  buildPrintReport();
+  requestAnimationFrame(()=>window.print());
+}
+
 function downloadText(filename,text,type='text/plain;charset=utf-8'){const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 function exportJSON(){downloadText('borc-defteri-yedek-'+localDate()+'.json',JSON.stringify({app:'BorcDefteriStudio',version:2,exportedAt:new Date().toISOString(),data:state},null,2),'application/json');toast('JSON yedeği indirildi.')}
 function exportCSV(){
@@ -3946,7 +4128,7 @@ function handleClick(e){
     }
     case'sync-now':pullCloud({silent:false,pushIfMissing:true});break;
     case'disconnect-cloud':disconnectCloud();break;
-    case'print':window.print();break;
+    case'print':printDebtReport();break;
   }
 }
 
@@ -4028,6 +4210,7 @@ function initialize(){
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isCloudReady())pullCloud({silent:true,pushIfMissing:false})});
   window.addEventListener('online',()=>{if(isCloudReady())pullCloud({silent:true,pushIfMissing:true})});
+  window.addEventListener('beforeprint',buildPrintReport);
   if(storageNotice)toast(storageNotice,true);
 }
 initialize();
